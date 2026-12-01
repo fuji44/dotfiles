@@ -54,6 +54,8 @@ cd ~/dotfiles && ./uninstall.sh
 │   └── bootstrap.sh       # コンテナセットアップ
 ├── .githooks/
 │   └── pre-commit         # コミット時の検査（install.sh が core.hooksPath に設定）
+├── .github/workflows/
+│   └── check-instructions.yml # push・PR での共通指示書の検査
 └── ai/
     ├── common_instructions.md     # 全プロジェクト共通のAI指示書
     └── check_instructions_size.sh # 共通指示書の大きさの検査

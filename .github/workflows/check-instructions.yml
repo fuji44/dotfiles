@@ -1,0 +1,24 @@
+name: 共通指示書の検査
+
+on:
+  push:
+    paths:
+      - ai/common_instructions.md
+      - ai/check_instructions_size.sh
+      - .github/workflows/check-instructions.yml
+  pull_request:
+    paths:
+      - ai/common_instructions.md
+      - ai/check_instructions_size.sh
+      - .github/workflows/check-instructions.yml
+
+permissions:
+  contents: read
+
+jobs:
+  size:
+    name: 大きさ
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./ai/check_instructions_size.sh
