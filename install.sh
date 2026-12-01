@@ -53,10 +53,5 @@ for target in "${AI_TARGET_FILES[@]}"; do
   link_file "$AI_INSTRUCTIONS_SRC" "$target"
 done
 
-# --- リポジトリのコミットフック ---
-# 共通指示書の大きさの検査などを、このクローンでのコミットに掛ける
-echo "🪝 dotfiles のコミットフックを設定しています..."
-git -C "$DOTFILES_DIR" config core.hooksPath .githooks
-
 echo "✅ インストール完了!"
 echo "💡 sheldon プラグインを更新した場合は 'sheldon lock' を実行してください。"

@@ -52,8 +52,6 @@ cd ~/dotfiles && ./uninstall.sh
 │   └── 99_starship.zsh    # Starship初期化
 ├── devcontainer/
 │   └── bootstrap.sh       # コンテナセットアップ
-├── .githooks/
-│   └── pre-commit         # コミット時の検査（install.sh が core.hooksPath に設定）
 ├── .github/workflows/
 │   └── check-instructions.yml # push・PR での共通指示書の検査
 └── ai/
