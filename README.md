@@ -52,8 +52,11 @@ cd ~/dotfiles && ./uninstall.sh
 │   └── 99_starship.zsh    # Starship初期化
 ├── devcontainer/
 │   └── bootstrap.sh       # コンテナセットアップ
+├── .githooks/
+│   └── pre-commit         # コミット時の検査（install.sh が core.hooksPath に設定）
 └── ai/
-    └── common_instructions.md # 全プロジェクト共通のAI指示書
+    ├── common_instructions.md     # 全プロジェクト共通のAI指示書
+    └── check_instructions_size.sh # 共通指示書の大きさの検査
 ```
 
 ## 開発環境
