@@ -28,10 +28,30 @@ unlink_file() {
   fi
 }
 
+# 環境の ~/.zshrc から、共通の設定を読み込む行だけを外す。ファイルそのものは環境のものなので残す
+remove_shared_zshrc_source() {
+  local dst="$HOME/.zshrc"
+  local source_line='source "$HOME/dotfiles/.zshrc"'
+
+  if [ -L "$dst" ]; then
+    unlink_file ".zshrc"
+    return
+  fi
+  if [ -f "$dst" ] && grep -qxF "$source_line" "$dst"; then
+    local tmp
+    tmp="$(mktemp)"
+    grep -vxF "$source_line" "$dst" > "$tmp" || true
+    mv "$tmp" "$dst"
+    echo "🧩 Removed shared config source line from .zshrc"
+  fi
+}
+
 echo "🧹 Starting dotfiles uninstallation..."
 
+# --- Zsh の設定 (install.shと対にする) ---
+remove_shared_zshrc_source
+
 # --- リンク解除の定義 (install.shと対にする) ---
-unlink_file ".zshrc"
 unlink_file ".tmux.conf"
 unlink_file ".gitignore_global"
 unlink_file ".config/starship.toml"

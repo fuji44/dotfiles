@@ -17,13 +17,15 @@
 
 ホームディレクトリ直下にシンボリックリンクを作成し、設定を反映させます。
 
+`~/.zshrc` だけはリンクにせず、環境ごとの実ファイルにします。先頭で dotfiles の `.zshrc`（共通の設定）を読み込み、その後ろには環境に固有の設定（ツールのインストーラーが追記する行など）を置きます。
+
 ```bash
 cd ~/dotfiles && ./install.sh
 ```
 
 ### アンインストール
 
-作成したシンボリックリンクを削除し、バックアップがあれば復元します。
+作成したシンボリックリンクを削除し、バックアップがあれば復元します。`~/.zshrc` からは共通の設定を読み込む行だけを外し、ファイルは残します。
 
 ```bash
 cd ~/dotfiles && ./uninstall.sh
@@ -37,7 +39,7 @@ cd ~/dotfiles && ./uninstall.sh
 ├── .gitconfig             # Git設定の拡張
 ├── .gitignore_global      # グローバルなgitignoreパターン
 ├── .tmux.conf             # Tmuxの設定
-├── .zshrc                 # メインのZsh設定
+├── .zshrc                 # 共通のZsh設定（環境の ~/.zshrc から読み込む）
 ├── install.sh             # インストールスクリプト
 ├── uninstall.sh           # アンインストールスクリプト
 ├── starship.toml          # Starshipプロンプト設定

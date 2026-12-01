@@ -28,10 +28,43 @@ link_file() {
   echo "🔗 リンク作成: $2 → $1"
 }
 
+# ~/.zshrc は環境ごとの実ファイルとし、その先頭で共通の設定を読み込ませる。
+# ツールのインストーラーが ~/.zshrc に追記する環境固有の行を、リポジトリに入れないため
+source_shared_zshrc() {
+  local dst="$HOME/.zshrc"
+  local source_line='source "$HOME/dotfiles/.zshrc"'
+
+  # 既に実ファイルで、共通の設定を読み込んでいれば何もしない
+  if [ ! -L "$dst" ] && [ -f "$dst" ] && grep -qxF "$source_line" "$dst"; then
+    return
+  fi
+
+  # 既存のもの（リンクでも実ファイルでも）は消さずにバックアップへ移す
+  local backup=""
+  if [ -e "$dst" ] || [ -L "$dst" ]; then
+    backup="${dst}.bak_$(date +%Y%m%d_%H%M%S)"
+    mv "$dst" "$backup"
+    echo "📦 バックアップ: $dst → $backup"
+  fi
+
+  printf '%s\n' "$source_line" > "$dst"
+  # 実ファイルだった場合は、環境の設定として中身を引き継ぐ
+  if [ -n "$backup" ] && [ ! -L "$backup" ]; then
+    printf '\n' >> "$dst"
+    cat "$backup" >> "$dst"
+  fi
+  echo "🧩 共通の設定を読み込む ~/.zshrc を作成しました"
+  if [ -n "$backup" ] && [ -L "$backup" ]; then
+    echo "💡 リンクだった ~/.zshrc から切り替えました。環境固有の行が要るなら ~/.zshrc に足してください"
+  fi
+}
+
 echo "🔗 dotfiles のインストールを開始します..."
 
+# --- Zsh の設定 ---
+source_shared_zshrc
+
 # --- リンク設定の定義 ---
-link_file ".zshrc" ".zshrc"
 link_file ".tmux.conf" ".tmux.conf"
 link_file ".gitignore_global" ".gitignore_global"
 link_file ".config/starship.toml" ".config/starship.toml"
