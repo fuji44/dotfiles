@@ -48,6 +48,9 @@ jobs:
         run: bash -n install.sh uninstall.sh scripts/dotfiles.sh tests/test_dotfiles.sh
       - name: ShellCheck 静的解析
         shell: bash
+        env:
+          LC_ALL: C.UTF-8
+          LANG: C.UTF-8
         run: shellcheck install.sh uninstall.sh scripts/dotfiles.sh tests/test_dotfiles.sh ai/check_instructions_size.sh
       - name: 自動テスト実行
         shell: bash
@@ -67,6 +70,8 @@ jobs:
       - name: actionlint を検証付きで実行
         shell: bash
         env:
+          LC_ALL: C.UTF-8
+          LANG: C.UTF-8
           ACTIONLINT_VERSION: "1.7.12"
           ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
         run: |
