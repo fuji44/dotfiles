@@ -35,7 +35,9 @@ assert_symlink_target() {
 assert_regular_file() {
   local path
   path="$1"
-  [ -f "$path" ] && [ ! -L "$path" ] || fail "通常ファイルではありません: $path"
+  if [ ! -f "$path" ] || [ -L "$path" ]; then
+    fail "通常ファイルではありません: $path"
+  fi
 }
 
 assert_absent() {

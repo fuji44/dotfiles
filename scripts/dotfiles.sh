@@ -70,6 +70,8 @@ expand_dest_path() {
     return 0
   fi
 
+  # チルダ展開ではなく、manifest.txt の先頭リテラル "~/" を比較・除去するために使う
+  # shellcheck disable=SC2088
   prefix='~/'
   case "$raw" in
     "$prefix"*)
