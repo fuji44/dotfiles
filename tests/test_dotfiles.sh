@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # 隔離された一時 HOME ディレクトリを使って install.sh / uninstall.sh の挙動を検証する。
-set -eu
+set -euo pipefail
 
 SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 REPO_DIR="$(CDPATH='' cd -- "$SCRIPT_DIR/.." && pwd)"

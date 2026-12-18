@@ -1,6 +1,6 @@
 # dotfiles
 
-POSIX `sh` のみで動作する個人用 dotfiles です。ツールの導入は扱わず、設定ファイルの配置だけを管理します。
+Bash で動作する個人用 dotfiles です。ツールの導入は扱わず、設定ファイルの配置だけを管理します。
 
 配置対象は [manifest.txt](manifest.txt) で定義しています。
 

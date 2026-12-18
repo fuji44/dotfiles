@@ -1,6 +1,6 @@
-#!/bin/sh
+#!/usr/bin/env bash
 # manifest.txt を正本として、dotfiles の配置（install）と解除（uninstall）を実行する。
-set -eu
+set -euo pipefail
 
 SCRIPT_DIR="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)"
 DOTFILES_DIR="$(CDPATH='' cd -- "$SCRIPT_DIR/.." && pwd)"
@@ -57,7 +57,7 @@ expand_dest_path() {
     *) xdg_config="${xdg_config%/}" ;;
   esac
 
-  prefix='$XDG_CONFIG_HOME/'
+  prefix="\$XDG_CONFIG_HOME/"
   case "$raw" in
     "$prefix"*)
       printf '%s/%s\n' "$xdg_config" "${raw#"$prefix"}"
@@ -65,7 +65,7 @@ expand_dest_path() {
       ;;
   esac
 
-  if [ "$raw" = '$XDG_CONFIG_HOME' ]; then
+  if [ "$raw" = "\$XDG_CONFIG_HOME" ]; then
     printf '%s\n' "$xdg_config"
     return 0
   fi
@@ -166,7 +166,7 @@ ensure_parent_dir() {
   parent="$1"
   if [ ! -d "$parent" ]; then
     if [ "$DRY_RUN" -eq 0 ]; then
-      mkdir -p "$parent"
+      mkdir -p -- "$parent"
     fi
     log_info "📁 ディレクトリ作成: $parent"
   fi
@@ -198,13 +198,13 @@ install_link() {
   if [ -e "$dst" ] || [ -L "$dst" ]; then
     backup="$(make_backup_path "$dst")"
     if [ "$DRY_RUN" -eq 0 ]; then
-      mv "$dst" "$backup"
+      mv -- "$dst" "$backup"
     fi
     log_info "📦 バックアップ: $dst → $backup"
   fi
 
   if [ "$DRY_RUN" -eq 0 ]; then
-    ln -s "$src" "$dst"
+    ln -s -- "$src" "$dst"
   fi
   log_info "🔗 リンク作成: $dst → $src"
 }
@@ -233,14 +233,14 @@ uninstall_link() {
   fi
 
   if [ "$DRY_RUN" -eq 0 ]; then
-    rm "$dst"
+    rm -- "$dst"
   fi
   log_info "🗑️  リンク解除: $dst"
 
   backup="$(find_latest_backup "$dst")"
   if [ -n "$backup" ]; then
     if [ "$DRY_RUN" -eq 0 ]; then
-      mv "$backup" "$dst"
+      mv -- "$backup" "$dst"
     fi
     log_info "🔄 バックアップ復元: $backup → $dst"
     return 0
@@ -251,7 +251,7 @@ uninstall_link() {
   if [ "$parent" != "$home_dir" ] && [ "$parent" != "/" ]; then
     if [ "$DRY_RUN" -eq 0 ]; then
       if is_dir_empty "$parent"; then
-        rmdir "$parent"
+        rmdir -- "$parent"
         log_info "📁 空ディレクトリ削除: $parent"
       fi
     else
