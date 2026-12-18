@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  check-instructions:
+    name: 共通指示書の検査
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Bash 構文検査
+        shell: bash
+        run: bash -n ai/check_instructions_size.sh
+      - name: 共通指示書の大きさを検査
+        shell: bash
+        run: ./ai/check_instructions_size.sh
+
+  test-dotfiles:
+    name: dotfiles スクリプトの検査
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Bash 構文検査
+        shell: bash
+        run: bash -n install.sh uninstall.sh scripts/dotfiles.sh tests/test_dotfiles.sh
+      - name: ShellCheck 静的解析
+        shell: bash
+        run: shellcheck install.sh uninstall.sh scripts/dotfiles.sh tests/test_dotfiles.sh ai/check_instructions_size.sh
+      - name: 自動テスト実行
+        shell: bash
+        run: bash tests/test_dotfiles.sh
+
+  lint-workflows:
+    name: ワークフローとセキュリティの検査
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint を検証付きで実行
+        shell: bash
+        env:
+          ACTIONLINT_VERSION: "1.7.12"
+          ACTIONLINT_SHA256: "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8"
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf -- "$tmp_dir"' EXIT
+          archive="${tmp_dir}/actionlint.tar.gz"
+          curl -fsSL --proto '=https' --tlsv1.2 \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            -o "${archive}"
+          printf '%s  %s\n' "${ACTIONLINT_SHA256}" "${archive}" | sha256sum -c -
+          tar -xzf "${archive}" -C "${tmp_dir}"
+          "${tmp_dir}/actionlint" -color
+      - name: zizmor セキュリティ監査
+        uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          persona: pedantic
+          strict-collection: true
+          advanced-security: false
+          annotations: true
