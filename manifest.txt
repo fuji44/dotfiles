@@ -7,7 +7,8 @@
 #
 # 展開先パスでは先頭の ~ と $XDG_CONFIG_HOME（未設定時は ~/.config）を使用できる
 
-# Git（共通設定は XDG へ配置し、~/.gitconfig は環境固有の実ファイルとして確保する）
+# Git（共通設定は XDG へ配置する。~/.gitconfig が無いと git config --global が
+# リンク先の XDG 設定へ書き込んでしまうため、環境固有設定の受け皿として実ファイルを確保する）
 link    config/git/config          $XDG_CONFIG_HOME/git/config
 link    config/git/ignore          $XDG_CONFIG_HOME/git/ignore
 ensure  -                          ~/.gitconfig
