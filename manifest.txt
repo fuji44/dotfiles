@@ -1,0 +1,17 @@
+# dotfiles 配置マニフェスト
+# 形式: <操作種別>  <リポジトリ内パス>  <展開先パス>
+#
+# 操作種別:
+#   link   リポジトリ内の実体へシンボリックリンクを作成する
+#   ensure 展開先にファイルが無ければ空の実ファイルを作成する（uninstall では残す）
+#
+# 展開先パスでは先頭の ~ と $XDG_CONFIG_HOME（未設定時は ~/.config）を使用できる
+
+# Git（共通設定は XDG へ配置し、~/.gitconfig は環境固有の実ファイルとして確保する）
+link    config/git/config          $XDG_CONFIG_HOME/git/config
+link    config/git/ignore          $XDG_CONFIG_HOME/git/ignore
+ensure  -                          ~/.gitconfig
+
+# AI アシスタント共通指示書
+link    ai/common_instructions.md  ~/.gemini/GEMINI.md
+link    ai/common_instructions.md  ~/.claude/CLAUDE.md
