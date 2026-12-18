@@ -1,77 +1,94 @@
 # fuji44's dotfiles
 
-個人の開発環境設定（dotfiles）を管理・セットアップするためのリポジトリです。
+個人の開発環境設定（dotfiles）を最小構成・外部ツール非依存で管理・展開するためのリポジトリです。
 
 ## プロジェクト概要
 
-このリポジトリは、以下の設定を一元管理します。
+このリポジトリは、外部アプリや言語ランタイムに依存しない設定の配置だけを担い、ツール自体の導入管理は分離しています。管理対象は次の 2 系統に絞っています。
 
-- シェル設定 (Zsh, Tmux, Starship)
-- Git のグローバル設定拡張
-- Sheldon による Zsh プラグイン管理
-- AI アシスタント向けの共通指示書 (AGENTS.md, GEMINI.md など)
+- Git のグローバル共通設定（XDG Base Directory 準拠: `$XDG_CONFIG_HOME/git/config`, `$XDG_CONFIG_HOME/git/ignore`）
+- AI アシスタント向けの共通指示書（[ai/common_instructions.md](ai/common_instructions.md)）
+
+配置先は [manifest.txt](manifest.txt) で一元管理し、[install.sh](install.sh) と [uninstall.sh](uninstall.sh) の双方で同じ定義を参照します。実行には POSIX `sh` と基本コマンドのみを使用し、`git` コマンドを含む外部ツールには依存しません。
 
 ## クイックスタート
 
 ### インストール
 
-ホームディレクトリ直下にシンボリックリンクを作成し、設定を反映させます。
+[manifest.txt](manifest.txt) に従ってシンボリックリンクの作成と必要な実ファイルの確保を行います。既存の実ファイルや別先へのリンクがある場合は `.bak_YYYYMMDD_HHMMSS` へ退避してから置き換えます。
 
-`~/.zshrc` だけはリンクにせず、環境ごとの実ファイルにします。先頭で dotfiles の `.zshrc`（共通の設定）を読み込み、その後ろには環境に固有の設定（ツールのインストーラーが追記する行など）を置きます。
-
-```bash
-cd ~/dotfiles && ./install.sh
+```sh
+./install.sh
 ```
+
+変更を加えずに実行予定だけを確認したい場合は `--dry-run`（`-n`）を指定します。
+
+```sh
+./install.sh --dry-run
+```
+
+#### Git 設定の分離と `~/.gitconfig` の確保
+
+Git の仕様上、`$XDG_CONFIG_HOME/git/config` が存在していても `~/.gitconfig` が無いと、`git config --global` 実行時に XDG 側（＝このリポジトリ内のリンク先）へ環境固有値が書き込まれます。これを防ぐため、`manifest.txt` の `ensure` により `~/.gitconfig` が未存在の場合のみ空の実ファイルを作成します。
+
+Git は `$XDG_CONFIG_HOME/git/config` の後に `~/.gitconfig` を読み込むため、ホスト固有の設定や認証情報は環境側の `~/.gitconfig` で安全に上書き・共存できます。
 
 ### アンインストール
 
-作成したシンボリックリンクを削除し、バックアップがあれば復元します。`~/.zshrc` からは共通の設定を読み込む行だけを外し、ファイルは残します。
+このリポジトリ配下を指しているシンボリックリンクのみを解除し、最新のバックアップがあれば復元します。管理外のリンクや、`ensure` で確保した環境固有ファイル（`~/.gitconfig`）には触れず残します。
 
-```bash
-cd ~/dotfiles && ./uninstall.sh
+```sh
+./uninstall.sh
+```
+
+削除・復元の予定を事前確認する場合は `--dry-run`（`-n`）を使用します。
+
+```sh
+./uninstall.sh --dry-run
 ```
 
 ## プロジェクト構成
 
 ```text
 .
-├── .editorconfig          # エディタ設定
-├── .gitconfig             # Git設定の拡張
-├── .gitignore_global      # グローバルなgitignoreパターン
-├── .tmux.conf             # Tmuxの設定
-├── .zshrc                 # 共通のZsh設定（環境の ~/.zshrc から読み込む）
-├── install.sh             # インストールスクリプト
-├── uninstall.sh           # アンインストールスクリプト
-├── starship.toml          # Starshipプロンプト設定
-├── AGENTS.md              # AIエージェント向け作業ガイドライン
-├── sheldon/
-│   └── plugins.toml       # Sheldonプラグイン定義
-├── zsh/
-│   ├── 00_basic.zsh       # Zsh基本設定
-│   ├── 20_node.zsh        # Node.js関連
-│   ├── 20_deno.zsh        # Deno関連
-│   ├── 90_aliases.zsh     # エイリアス
-│   └── 99_starship.zsh    # Starship初期化
-├── devcontainer/
-│   └── bootstrap.sh       # コンテナセットアップ
-├── .github/workflows/
-│   └── check-instructions.yml # push・PR での共通指示書の検査
-└── ai/
-    ├── common_instructions.md     # 全プロジェクト共通のAI指示書
-    └── check_instructions_size.sh # 共通指示書の大きさの検査
+├── .editorconfig                      # エディタ設定
+├── .github/
+│   └── workflows/
+│       ├── check-instructions.yml     # push・PR での共通指示書の大きさ検査
+│       └── test-dotfiles.yml          # push・PR での構文検査と配置テスト
+├── AGENTS.md                          # AI エージェント向け作業ガイドライン
+├── README.md                          # このファイル
+├── ai/
+│   ├── check_instructions_size.sh     # 共通指示書の大きさの検査
+│   └── common_instructions.md         # 全プロジェクト共通の AI 指示書
+├── config/
+│   └── git/
+│       ├── config                     # Git 共通設定（$XDG_CONFIG_HOME/git/config）
+│       └── ignore                     # Git グローバル無視設定（$XDG_CONFIG_HOME/git/ignore）
+├── install.sh                         # インストール入口（POSIX sh）
+├── manifest.txt                       # 配置マニフェスト（install / uninstall 共通の正本）
+├── scripts/
+│   └── dotfiles.sh                    # 配置・解除の共通実装（POSIX sh）
+├── tests/
+│   └── test_dotfiles.sh               # 隔離 HOME での自動テスト
+└── uninstall.sh                       # アンインストール入口（POSIX sh）
 ```
 
-## 開発環境
+## 開発と検証
 
-### DevContainer
+### 構文検査とテスト
 
-VS Code などの DevContainer 機能を使い、分離された環境で設定のテストが可能です。
+シェルスクリプトの変更後は POSIX `sh` の構文チェックと、一時ディレクトリを `$HOME` に使った隔離テストを実行します。
 
-```bash
-devcontainer up --workspace-folder .
-./devcontainer/bootstrap.sh
+```sh
+sh -n install.sh uninstall.sh scripts/dotfiles.sh tests/test_dotfiles.sh
+sh tests/test_dotfiles.sh
 ```
 
-### AI 設定の管理
+### AI 共通指示書の検査
 
-`ai/common_instructions.md` を編集することで、全ての AI アシスタント（AGENTS.md, GEMINI.md, CLAUDE.md 等）に対する共通の指示を一括で更新できます。
+[ai/common_instructions.md](ai/common_instructions.md) を編集した際は、各ツールの上限内に収まっているか検査します。
+
+```sh
+./ai/check_instructions_size.sh
+```
